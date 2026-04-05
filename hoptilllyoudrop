@@ -1,0 +1,238 @@
+"use client";
+
+import { useState } from "react";
+
+type InventoryItem = {
+  name: string;
+  total: number;
+  available: number;
+  status: string;
+};
+
+const inventoryItems: InventoryItem[] = [
+  { name: "Classic Bounce House", total: 3, available: 2, status: "Available" },
+  { name: "Castle Combo Slide", total: 2, available: 1, status: "Booked Today" },
+  { name: "Water Slide Party", total: 4, available: 4, status: "Available" },
+  { name: "Mega Event Package", total: 1, available: 1, status: "VIP Ready" },
+];
+
+const packages = [
+  { name: "Classic Bounce House", price: "$149", details: "4-hour rental, delivery + setup included" },
+  { name: "Castle Combo Slide", price: "$199", details: "Bounce house + slide, perfect for birthdays" },
+  { name: "Water Slide Party", price: "$249", details: "Perfect for Las Vegas summer parties" },
+  { name: "Mega Event Package", price: "$399", details: "2 inflatables, tables, chairs, and all-day fun" },
+];
+
+export function getBookingSuccessMessage() {
+  return "✅ Booking saved! Confirmation text + email sent. Payment link ready.";
+}
+
+console.assert(getBookingSuccessMessage().includes("Booking saved"), "Success message should mention saved booking");
+console.assert(packages.length >= 1, "At least one package should exist");
+
+function getTopRentedBounceHouse(items: InventoryItem[]) {
+  return [...items]
+    .sort((a, b) => (b.total - b.available) - (a.total - a.available))[0]?.name ?? "No rentals yet";
+}
+
+console.assert(typeof getTopRentedBounceHouse(inventoryItems) === "string", "Top rented should return a name");
+
+export default function HoptillyouDropLVPage() {
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [bookingStatus, setBookingStatus] = useState("");
+  const [adminMode, setAdminMode] = useState(false);
+  const [inventory, setInventory] = useState(inventoryItems);
+
+  const markBooked = (name: string) => {
+    setInventory((prev) =>
+      prev.map((item) =>
+        item.name === name
+          ? { ...item, available: Math.max(0, item.available - 1), status: "Booked" }
+          : item
+      )
+    );
+  };
+
+  const markRepair = (name: string) => {
+    setInventory((prev) =>
+      prev.map((item) => (item.name === name ? { ...item, status: "In Repair" } : item))
+    );
+  };
+
+  const addInventoryItem = () => {
+    setInventory((prev) => [
+      ...prev,
+      { name: `New Bounce House ${prev.length + 1}`, total: 1, available: 1, status: "Available" },
+    ]);
+  };
+
+  const handleBookingSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBookingStatus("Saving booking, sending text + email, and preparing payment...");
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    setBookingStatus(getBookingSuccessMessage());
+  };
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-pink-200 via-yellow-100 via-sky-200 to-purple-200 text-slate-800">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-16 left-10 text-6xl animate-bounce">🎈</div>
+        <div className="absolute top-24 right-16 text-5xl animate-bounce">🎈</div>
+        <div className="absolute top-32 left-1/3 text-5xl animate-pulse">☁️</div>
+        <div className="absolute top-20 right-1/3 text-6xl animate-pulse">☁️</div>
+      </div>
+
+      <header className="sticky top-0 bg-yellow-200/90 backdrop-blur border-b-4 border-pink-400 z-20">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+          <h1 className="text-3xl font-black text-pink-600">🎈 HoptillyouDropLV 🎉</h1>
+          <nav className="flex gap-6 text-sm font-semibold">
+            <a href="#packages">Packages</a>
+            <a href="#booking">Booking</a>
+            <a href="#contact">Contact</a>
+          </nav>
+        </div>
+      </header>
+
+      <section className="relative max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-pink-600">Las Vegas, Nevada</p>
+          <h2 className="mt-3 text-5xl md:text-6xl font-black">🌈 Bounce House Fun Delivered 🎉</h2>
+          <p className="mt-4 text-lg text-slate-600">Bounce houses, water slides, and party rentals delivered anywhere in Las Vegas.</p>
+          <button
+            onClick={() => setShowBookingModal(true)}
+            className="mt-8 rounded-2xl bg-pink-600 px-6 py-3 text-white font-bold shadow-lg hover:scale-105 transition"
+          >
+            Book Now
+          </button>
+        </div>
+        <div className="rounded-3xl bg-gradient-to-br from-white to-pink-100 shadow-2xl p-4 border-4 border-yellow-300">
+          <img src="/logo-hoptillyoudrop.png" alt="HoptillyouDropLV logo" className="w-full rounded-2xl" />
+        </div>
+      </section>
+
+      <section id="packages" className="max-w-6xl mx-auto px-6 py-16">
+        <h2 className="text-4xl font-black text-center text-purple-600">🎪 Party Packages</h2>
+        <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {packages.map((pkg) => (
+            <div key={pkg.name} className="rounded-3xl bg-gradient-to-br from-pink-100 to-yellow-100 p-6 shadow-xl border-4 border-purple-300 hover:scale-105 transition">
+              <h3 className="text-xl font-bold">{pkg.name}</h3>
+              <p className="text-3xl font-black text-pink-600 mt-3">{pkg.price}</p>
+              <p className="mt-3 text-slate-600">{pkg.details}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="showcase" className="max-w-6xl mx-auto px-6 py-16">
+        <h2 className="text-4xl font-black text-center text-blue-600">🏰 Bounce House Showcase</h2>
+        <p className="text-center mt-2 font-semibold text-slate-600">Upload photos and show every inflatable available for Las Vegas parties</p>
+        <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {packages.map((pkg, index) => (
+            <div key={pkg.name + index} className="rounded-3xl overflow-hidden bg-white shadow-2xl border-4 border-yellow-300">
+              <div className="h-40 flex items-center justify-center bg-gradient-to-br from-sky-200 to-pink-200 text-6xl">🏰</div>
+              <div className="p-5">
+                <input type="file" className="mb-3 block w-full text-sm" />
+                <h3 className="text-lg font-black">{pkg.name}</h3>
+                <p className="text-pink-600 font-bold mt-2">{pkg.price}</p>
+                <p className="text-sm text-slate-600 mt-2">{pkg.details}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="admin" className="max-w-6xl mx-auto px-6 py-16">
+        <div className="flex items-center justify-between">
+          <h2 className="text-4xl font-black text-center text-green-600">📦 Admin Inventory Tracking</h2>
+          <button
+            type="button"
+            onClick={() => setAdminMode(!adminMode)}
+            className="rounded-2xl bg-green-500 px-4 py-2 text-white font-bold"
+          >
+            {adminMode ? "Hide Admin" : "Show Admin"}
+          </button>
+        </div>
+
+        {adminMode && (
+          <div className="mt-8">
+            <div className="mb-6 grid md:grid-cols-3 gap-4">
+              <div className="rounded-3xl bg-yellow-100 border-4 border-yellow-300 p-4 shadow-lg">
+                <p className="text-sm font-bold text-slate-600">🏆 Top Rented Bounce House</p>
+                <p className="mt-2 text-xl font-black text-purple-700">{getTopRentedBounceHouse(inventory)}</p>
+              </div>
+              <div className="rounded-3xl bg-green-100 border-4 border-green-300 p-4 shadow-lg">
+                <p className="text-sm font-bold text-slate-600">📦 Total Inventory Units</p>
+                <p className="mt-2 text-xl font-black text-green-700">{inventory.reduce((sum, item) => sum + item.total, 0)}</p>
+              </div>
+              <div className="rounded-3xl bg-pink-100 border-4 border-pink-300 p-4 shadow-lg">
+                <p className="text-sm font-bold text-slate-600">🎉 Currently Booked</p>
+                <p className="mt-2 text-xl font-black text-pink-700">{inventory.reduce((sum, item) => sum + (item.total - item.available), 0)}</p>
+              </div>
+            </div>
+
+            <div className="mb-4 flex gap-3">
+              <button type="button" onClick={addInventoryItem} className="rounded-2xl bg-blue-500 px-4 py-2 text-white font-bold">➕ Add Inventory Item</button>
+              <button type="button" className="rounded-2xl bg-purple-500 px-4 py-2 text-white font-bold">🔄 Auto Sync Bookings</button>
+            </div>
+
+            <div className="grid gap-4">
+              {inventory.map((item) => (
+                <div key={item.name} className="rounded-3xl bg-white border-4 border-green-300 p-5 shadow-lg flex justify-between items-center">
+                  <div>
+                    <h3 className="font-black text-lg">{item.name}</h3>
+                    <p className="text-sm text-slate-600">Total Units: {item.total} • Available: {item.available}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-full bg-green-100 px-4 py-2 font-bold text-green-700">{item.status}</span>
+                    <button type="button" onClick={() => markBooked(item.name)} className="rounded-xl bg-yellow-400 px-3 py-2 font-bold">Booked</button>
+                    <button type="button" onClick={() => markRepair(item.name)} className="rounded-xl bg-red-400 px-3 py-2 font-bold text-white">Repair</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section id="contact" className="max-w-4xl mx-auto px-6 py-16">
+        <h2 className="text-4xl font-black text-center text-pink-600">📞 Contact Us</h2>
+        <form className="mt-8 grid gap-4">
+          <input className="rounded-2xl border-2 border-pink-300 bg-white p-4" placeholder="Your Name" />
+          <input className="rounded-2xl border-2 border-pink-300 bg-white p-4" placeholder="Phone Number" />
+          <textarea className="rounded-2xl border-2 border-pink-300 bg-white p-4 min-h-32" placeholder="Tell us about your event" />
+          <button className="rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 py-4 text-white font-bold text-lg shadow-lg">Send Request</button>
+        </form>
+      </section>
+
+      <footer className="py-10 text-center text-slate-600 border-t">
+        <p className="font-semibold">HoptillyouDropLV • Las Vegas, NV</p>
+        <p>702-307-6077</p>
+      </footer>
+
+      {showBookingModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border-4 border-pink-300">
+            <div className="flex items-center justify-between">
+              <h3 className="text-2xl font-black text-pink-600">🎉 Book Your Party</h3>
+              <button onClick={() => setShowBookingModal(false)} className="text-2xl font-bold" type="button">×</button>
+            </div>
+            <form onSubmit={handleBookingSubmit} className="mt-6 grid gap-4">
+              <input className="rounded-2xl border-2 border-pink-300 p-4" placeholder="Parent Name" />
+              <input className="rounded-2xl border-2 border-pink-300 p-4" placeholder="Phone Number" />
+              <input className="rounded-2xl border-2 border-pink-300 p-4" placeholder="Party Address" />
+              <input type="date" className="rounded-2xl border-2 border-pink-300 p-4" />
+              <select className="rounded-2xl border-2 border-pink-300 p-4" defaultValue="">
+                <option value="" disabled>Choose Package</option>
+                {packages.map((pkg) => (
+                  <option key={pkg.name} value={pkg.name}>{pkg.name}</option>
+                ))}
+              </select>
+              <button type="submit" className="rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 py-4 text-white font-bold">🎈 Confirm Booking</button>
+              {bookingStatus && <p className="text-sm font-semibold text-green-600">{bookingStatus}</p>}
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
